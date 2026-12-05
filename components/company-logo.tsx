@@ -12,9 +12,9 @@ type CompanyLogoProps = {
 }
 
 const SIZES = {
-  sm: 'size-8 text-xs',
-  md: 'size-12 text-sm',
-  lg: 'size-20 text-xl',
+  sm: 'size-11 text-xs',
+  md: 'size-16 text-sm',
+  lg: 'size-24 text-xl',
 }
 
 function withVersion(url: string, version: number) {
@@ -55,7 +55,7 @@ export function DocumentLogo({ name, url, version = 0 }: Omit<CompanyLogoProps, 
     <img
       src={withVersion(url, version)}
       alt={`${name || 'Company'} logo`}
-      className="h-24 w-auto max-w-56 object-contain"
+      className="h-28 w-auto max-w-64 object-contain mix-blend-multiply"
       referrerPolicy="no-referrer"
       onError={() => setFailedUrl(url)}
     />
