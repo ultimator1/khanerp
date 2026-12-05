@@ -222,6 +222,25 @@ export const expenses = pgTable('expenses', {
   createdAt: timestamp('created_at'),
 })
 
+export const cashAccounts = pgTable('cash_accounts', {
+  id: serial('id').primaryKey(),
+  name: text('name').notNull(),
+  createdAt: timestamp('created_at').defaultNow(),
+})
+
+export const ledgerEntries = pgTable('ledger_entries', {
+  id: serial('id').primaryKey(),
+  accountId: integer('account_id').notNull(),
+  entryDate: date('entry_date').notNull(),
+  entryType: text('entry_type').notNull(),
+  amount: money('amount').notNull(),
+  description: text('description'),
+  referenceType: text('reference_type'),
+  referenceId: text('reference_id'),
+  createdBy: text('created_by'),
+  createdAt: timestamp('created_at').defaultNow(),
+})
+
 export const activityLogs = pgTable('activity_logs', {
   id: serial('id').primaryKey(),
   userId: text('user_id'),
