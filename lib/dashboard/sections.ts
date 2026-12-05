@@ -9,6 +9,7 @@ export const DASHBOARD_SECTIONS = [
   { key: 'operations', label: 'Stock and cash accounts' },
   { key: 'recent', label: 'Recent transactions' },
   { key: 'activity', label: 'Recent activity' },
+  { key: 'reports', label: 'Reports and exports' },
 ] as const
 
 export type SectionKey = (typeof DASHBOARD_SECTIONS)[number]['key']

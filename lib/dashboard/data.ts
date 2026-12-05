@@ -581,12 +581,14 @@ async function aging(kind: 'sales' | 'purchases', ctx: Context) {
   if (isSales && ctx.salesperson) parts.push(`t.created_by = ${p.add(ctx.salesperson)}`)
   const todayParam = p.add(ctx.today)
 
-  const bucketRows = await rows<{ b: string; amount: string; cnt: number }>(
+  const bucketRows = await rows<{ b: string; amount: string; cnt: number; unpaid: number; partial: number }>(
     `select case when ${todayParam}::date - t.${dateColumn} <= 30 then '0-30'
                  when ${todayParam}::date - t.${dateColumn} <= 60 then '31-60'
                  when ${todayParam}::date - t.${dateColumn} <= 90 then '61-90'
                  else '90+' end b,
-            sum(t.total - coalesce(t.paid,0)) amount, count(*)::int cnt
+            sum(t.total - coalesce(t.paid,0)) amount, count(*)::int cnt,
+            (count(*) filter (where coalesce(t.paid,0) <= 0.005))::int unpaid,
+            (count(*) filter (where coalesce(t.paid,0) > 0.005))::int partial
      from ${table} t where ${parts.join(' and ')} group by 1`,
     p,
   )
@@ -616,7 +618,13 @@ async function aging(kind: 'sales' | 'purchases', ctx: Context) {
     total: round2(num(row.due)),
     due: round2(num(row.due)),
   }))
-  return { buckets, parties, total: round2(buckets.reduce((sum, bucket) => sum + bucket.amount, 0)) }
+  return {
+    buckets,
+    parties,
+    total: round2(buckets.reduce((sum, bucket) => sum + bucket.amount, 0)),
+    unpaidCount: bucketRows.reduce((sum, row) => sum + num(row.unpaid), 0),
+    partialCount: bucketRows.reduce((sum, row) => sum + num(row.partial), 0),
+  }
 }
 
 async function recents(range: DateRange, ctx: Context) {

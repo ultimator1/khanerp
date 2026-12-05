@@ -133,6 +133,16 @@ export function KpiSection({ data }: { data: DashboardData }) {
       href: '/sales',
       hint: 'Customer payments received in the period, including payments on older invoices.',
     })
+    if (current.salesTotal > 0) {
+      money.push({
+        label: 'Collection rate',
+        display: formatPercent(current.collections / current.salesTotal, 1),
+        current: current.collections / current.salesTotal,
+        href: '/sales',
+        note: 'Collected vs sales',
+        hint: 'Customer payments received in the period divided by sales in the period. It can pass 100% when older dues are collected.',
+      })
+    }
   }
   if (data.receivables) {
     money.push({
@@ -143,6 +153,24 @@ export function KpiSection({ data }: { data: DashboardData }) {
       note: 'All unpaid invoices',
       hint: 'Unpaid balance on all completed sales, regardless of the selected period.',
     })
+    money.push(
+      {
+        label: 'Unpaid invoices',
+        display: String(data.receivables.unpaidCount),
+        current: data.receivables.unpaidCount,
+        href: '/sales',
+        note: 'Nothing paid yet',
+        hint: 'Completed sales with no payment recorded, regardless of the selected period.',
+      },
+      {
+        label: 'Partly paid invoices',
+        display: String(data.receivables.partialCount),
+        current: data.receivables.partialCount,
+        href: '/sales',
+        note: 'Balance remaining',
+        hint: 'Completed sales with a payment recorded but a balance still due, regardless of the selected period.',
+      },
+    )
   }
   if (scope.purchases) {
     money.push(
@@ -172,6 +200,14 @@ export function KpiSection({ data }: { data: DashboardData }) {
       href: '/purchases',
       note: 'All unpaid bills',
       hint: 'Unpaid balance on all completed purchases, regardless of the selected period.',
+    })
+    money.push({
+      label: 'Unpaid or partly paid bills',
+      display: String(data.payables.unpaidCount + data.payables.partialCount),
+      current: data.payables.unpaidCount + data.payables.partialCount,
+      href: '/purchases',
+      note: `${data.payables.unpaidCount} unpaid, ${data.payables.partialCount} partly paid`,
+      hint: 'Completed purchases with a balance still owed to the supplier, regardless of the selected period.',
     })
   }
   if (scope.expenses) {

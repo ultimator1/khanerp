@@ -3,6 +3,7 @@ import { FilterBar } from '@/components/dashboard/filter-bar'
 import { KpiSection } from '@/components/dashboard/kpi-section'
 import { LayoutMenu } from '@/components/dashboard/layout-menu'
 import { EmptyNote } from '@/components/dashboard/panel'
+import { ReportShortcuts } from '@/components/dashboard/report-shortcuts'
 import {
   ActivitySection,
   AgingSection,
@@ -73,6 +74,12 @@ export async function DashboardLoader({ searchParams }: { searchParams: Promise<
   const comparison = comparisonRange(filters, resolved.range)
   const data = await loadDashboard({ access, filters, range: resolved.range, comparison, today })
   const show = (key: string) => !hidden.has(key)
+  const exportQuery = new URLSearchParams(
+    Object.entries(params).flatMap(([key, value]) => {
+      const single = Array.isArray(value) ? value[0] : value
+      return single ? [[key, single] as [string, string]] : []
+    }),
+  ).toString()
 
   return (
     <div className="flex flex-col gap-6">
@@ -107,6 +114,7 @@ export async function DashboardLoader({ searchParams }: { searchParams: Promise<
       {show('operations') ? <OperationsSection data={data} /> : null}
       {show('recent') ? <RecentSection data={data} /> : null}
       {show('activity') ? <ActivitySection data={data} /> : null}
+      {show('reports') ? <ReportShortcuts exportQuery={exportQuery} /> : null}
 
       <LayoutMenu hidden={[...hidden]} />
     </div>
