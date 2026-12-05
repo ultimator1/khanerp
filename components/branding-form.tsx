@@ -4,6 +4,7 @@ import { removeLogo, saveBranding } from '@/app/actions/branding'
 import { CompanyLogo, DocumentLogo } from '@/components/company-logo'
 import { Field, SubmitButton, TextAreaField } from '@/components/form-controls'
 import { FormMessage } from '@/components/form-message'
+import { LogoCropDialog } from '@/components/logo-crop-dialog'
 import {
   LOGO_MAX_BYTES,
   LOGO_SURFACES,
@@ -39,6 +40,8 @@ export function BrandingForm({ branding, canEdit }: { branding: Branding; canEdi
   const [urlInput, setUrlInput] = useState(branding.logoSource === 'url' ? (branding.logoUrl ?? '') : '')
   const [fileError, setFileError] = useState<string | null>(null)
   const [selected, setSelected] = useState<{ name: string; previewUrl: string } | null>(null)
+  const [originalFile, setOriginalFile] = useState<File | null>(null)
+  const [cropping, setCropping] = useState(false)
   const [isPublic, setIsPublic] = useState(branding.logoPublic)
   const fileInput = useRef<HTMLInputElement>(null)
   const origin = useOrigin()
@@ -56,6 +59,7 @@ export function BrandingForm({ branding, canEdit }: { branding: Branding; canEdi
   function clearSelectedFile() {
     if (selected) URL.revokeObjectURL(selected.previewUrl)
     setSelected(null)
+    setOriginalFile(null)
     setFileError(null)
     if (fileInput.current) fileInput.current.value = ''
   }
@@ -64,6 +68,7 @@ export function BrandingForm({ branding, canEdit }: { branding: Branding; canEdi
     const file = event.target.files?.[0]
     if (selected) URL.revokeObjectURL(selected.previewUrl)
     setSelected(null)
+    setOriginalFile(null)
     setFileError(null)
     if (!file) return
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
@@ -76,12 +81,38 @@ export function BrandingForm({ branding, canEdit }: { branding: Branding; canEdi
       event.target.value = ''
       return
     }
+    setOriginalFile(file)
+    setCropping(true)
+  }
+
+  function useFileForSave(file: File) {
+    if (fileInput.current) {
+      const transfer = new DataTransfer()
+      transfer.items.add(file)
+      fileInput.current.files = transfer.files
+    }
+    if (selected) URL.revokeObjectURL(selected.previewUrl)
     setSelected({ name: file.name, previewUrl: URL.createObjectURL(file) })
     setUrlInput('')
+    setCropping(false)
+  }
+
+  function cancelCrop() {
+    setCropping(false)
+    if (!selected) {
+      setOriginalFile(null)
+      if (fileInput.current) fileInput.current.value = ''
+    }
   }
 
   return (
     <div className="flex flex-col gap-8">
+      <LogoCropDialog
+        file={cropping ? originalFile : null}
+        onCancel={cancelCrop}
+        onUseOriginal={useFileForSave}
+        onCropped={useFileForSave}
+      />
       <form action={action} className="flex flex-col gap-8">
         <fieldset disabled={!canEdit} className="flex flex-col gap-8">
           <section className="flex flex-col gap-4" aria-labelledby="logo-heading">
@@ -130,12 +161,17 @@ export function BrandingForm({ branding, canEdit }: { branding: Branding; canEdi
                 className="block w-full rounded-md border border-border bg-surface px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-primary-foreground"
               />
               <p id="logo-file-help" className="text-sm text-muted-foreground">
-                PNG, JPG or WebP up to 4 MB. The file is stored as uploaded, without any changes, in private secure
-                storage.
+                PNG, JPG or WebP up to 4 MB. After choosing a file you can crop and zoom it before saving. The image
+                is stored in private secure storage.
               </p>
               {selected ? (
                 <p className="flex flex-wrap items-center gap-3 text-sm">
                   <span>Ready to save: {selected.name}</span>
+                  {originalFile ? (
+                    <button type="button" onClick={() => setCropping(true)} className="underline">
+                      Adjust crop
+                    </button>
+                  ) : null}
                   <button type="button" onClick={clearSelectedFile} className="underline">
                     Clear selection
                   </button>

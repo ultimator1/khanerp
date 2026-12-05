@@ -1,12 +1,12 @@
 'use client'
 
-import type { ActionResult } from '@/app/actions/cash'
-import { createQuickCustomer, createSale, type QuickCustomerResult } from '@/app/actions/sales'
+import { createQuickCustomer, createSale, type CreateSaleResult, type QuickCustomerResult } from '@/app/actions/sales'
 import { SubmitButton } from '@/components/form-controls'
 import { FormMessage } from '@/components/form-message'
 import { formatMoney } from '@/lib/format'
 import { roundMoney } from '@/lib/form-parse'
 import { PAYMENT_METHODS, PAYMENT_METHOD_LABELS } from '@/lib/payment-methods'
+import Link from 'next/link'
 import { useActionState, useState } from 'react'
 
 export type PosProduct = {
@@ -126,7 +126,7 @@ export function PosTerminal({ products, customers: initialCustomers, vatPercent 
     setCart((current) => current.filter((line) => line.key !== key))
   }
 
-  async function submitSale(previous: ActionResult | null, _formData: FormData): Promise<ActionResult> {
+  async function submitSale(previous: CreateSaleResult | null, _formData: FormData): Promise<CreateSaleResult> {
     const payload = new FormData()
     payload.set(
       'items',
@@ -170,7 +170,7 @@ export function PosTerminal({ products, customers: initialCustomers, vatPercent 
     return result
   }
 
-  const [saleResult, submitAction, isSubmitting] = useActionState<ActionResult | null, FormData>(submitSale, null)
+  const [saleResult, submitAction, isSubmitting] = useActionState<CreateSaleResult | null, FormData>(submitSale, null)
   const [quickResult, quickAction, isRegistering] = useActionState<QuickCustomerResult | null, FormData>(
     registerCustomer,
     null,
@@ -372,6 +372,16 @@ export function PosTerminal({ products, customers: initialCustomers, vatPercent 
               {isSubmitting ? 'Recording...' : 'Record sale'}
             </button>
             <FormMessage result={saleResult} />
+            {saleResult?.ok ? (
+              <Link
+                href={`/sales/${saleResult.saleId}/print`}
+                target="_blank"
+                rel="noopener"
+                className="rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground"
+              >
+                Print invoice
+              </Link>
+            ) : null}
           </div>
         </form>
 
