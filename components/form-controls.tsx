@@ -10,13 +10,28 @@ type FieldProps = {
   name: string
   label: string
   defaultValue?: string | number | null
-  type?: 'text' | 'email' | 'tel' | 'number' | 'date'
-  inputMode?: 'text' | 'decimal' | 'email' | 'tel'
+  value?: string
+  type?: 'text' | 'email' | 'tel' | 'number' | 'date' | 'url'
+  inputMode?: 'text' | 'decimal' | 'email' | 'tel' | 'url'
   step?: string
   required?: boolean
+  placeholder?: string
+  onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void
 }
 
-export function Field({ id, name, label, defaultValue, type = 'text', inputMode, step, required }: FieldProps) {
+export function Field({
+  id,
+  name,
+  label,
+  defaultValue,
+  value,
+  type = 'text',
+  inputMode,
+  step,
+  required,
+  placeholder,
+  onChange,
+}: FieldProps) {
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-sm font-medium text-foreground">
@@ -29,7 +44,8 @@ export function Field({ id, name, label, defaultValue, type = 'text', inputMode,
         inputMode={inputMode}
         step={step}
         required={required}
-        defaultValue={defaultValue ?? undefined}
+        placeholder={placeholder}
+        {...(value !== undefined ? { value, onChange } : { defaultValue: defaultValue ?? undefined })}
         className={INPUT_CLASS}
       />
     </div>

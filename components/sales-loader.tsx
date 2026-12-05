@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { customers, sales } from '@/lib/db/schema'
 import { formatMoney } from '@/lib/format'
 import { desc, eq } from 'drizzle-orm'
+import Link from 'next/link'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { NoAccess } from '@/components/no-access'
@@ -63,6 +64,9 @@ export async function SalesLoader() {
                       Due {formatMoney(due)}
                     </span>
                     <span className="text-muted-foreground capitalize">{row.status ?? ''}</span>
+                    <Link href={`/sales/${row.id}/print`} className="text-primary underline">
+                      Print invoice
+                    </Link>
                   </div>
                 </div>
                 {due > 0 ? <SalePaymentForm saleId={row.id} due={due} /> : null}

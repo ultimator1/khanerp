@@ -44,7 +44,9 @@ type PricedLine = CartLine & {
   stockBefore: number | null
 }
 
-type SaleOutcome = { ok: true; invoiceNo: string; total: number } | { ok: false; error: string }
+type SaleOutcome = { ok: true; saleId: number; invoiceNo: string; total: number } | { ok: false; error: string }
+
+export type CreateSaleResult = { ok: true; message: string; saleId: number } | { ok: false; error: string }
 
 export type QuickCustomerResult =
   | { ok: true; message: string; customer: { id: number; name: string } }
@@ -133,7 +135,7 @@ async function postCashReceipt(
   })
 }
 
-export async function createSale(_previous: ActionResult | null, formData: FormData): Promise<ActionResult> {
+export async function createSale(_previous: CreateSaleResult | null, formData: FormData): Promise<CreateSaleResult> {
   const user = await requireUser('pos.edit')
   const idempotencyKey = readText(formData, 'idempotencyKey', 80) || null
 
@@ -143,7 +145,9 @@ export async function createSale(_previous: ActionResult | null, formData: FormD
       .from(sales)
       .where(and(eq(sales.idempotencyKey, idempotencyKey), eq(sales.createdBy, user.id)))
       .limit(1)
-    if (existing) return { ok: true, message: `Sale ${existing.invoiceNo ?? existing.id} is already recorded.` }
+    if (existing) {
+      return { ok: true, saleId: existing.id, message: `Sale ${existing.invoiceNo ?? existing.id} is already recorded.` }
+    }
   }
 
   const cart = parseCart(formData.get('items'))
@@ -264,7 +268,7 @@ export async function createSale(_previous: ActionResult | null, formData: FormD
         itemName: line.itemName,
         quantity: line.quantity,
         unitPrice: line.unitPrice,
-        unitCost: line.unitCost,
+        unitCost: line.unitCost ?? 0,
         lineTotal: line.lineTotal,
       })),
     )
@@ -312,7 +316,7 @@ export async function createSale(_previous: ActionResult | null, formData: FormD
       })
     }
 
-    return { ok: true, invoiceNo, total }
+    return { ok: true, saleId: sale.id, invoiceNo, total }
   })
 
   if (!outcome.ok) return { ok: false, error: outcome.error }
@@ -327,7 +331,11 @@ export async function createSale(_previous: ActionResult | null, formData: FormD
   revalidatePath('/sales')
   revalidatePath('/pos')
   revalidatePath('/products')
-  return { ok: true, message: `Recorded sale ${outcome.invoiceNo} for ${outcome.total.toFixed(2)}.` }
+  return {
+    ok: true,
+    saleId: outcome.saleId,
+    message: `Recorded sale ${outcome.invoiceNo} for ${outcome.total.toFixed(2)}.`,
+  }
 }
 
 export async function recordSalePayment(_previous: ActionResult | null, formData: FormData): Promise<ActionResult> {
@@ -393,7 +401,7 @@ export async function recordSalePayment(_previous: ActionResult | null, formData
       entryDate: paymentDate,
     })
 
-    return { ok: true, invoiceNo, total: amount }
+    return { ok: true, saleId: sale.id, invoiceNo, total: amount }
   })
 
   if (!outcome.ok) return { ok: false, error: outcome.error }
