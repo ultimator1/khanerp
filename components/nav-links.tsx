@@ -25,7 +25,7 @@ export function NavLinks({ links, logo, userName, roleLabel }: NavLinksProps) {
   return (
     <nav
       aria-label="Main"
-      className="flex flex-wrap items-center gap-x-1 gap-y-2 border-b border-border bg-surface px-4 py-2"
+      className="flex flex-wrap items-center gap-x-1 gap-y-2 border-b border-border bg-surface px-4 py-2 print:hidden"
     >
       {logo ? <CompanyLogo name={logo.name} url={logo.url} version={logo.version} size="sm" className="mr-2" /> : null}
       <ul className="flex flex-1 flex-wrap items-center gap-1">
