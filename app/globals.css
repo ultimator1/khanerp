@@ -12,6 +12,9 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-danger: var(--danger);
+  --color-chart-green: var(--chart-green);
+  --color-chart-amber: var(--chart-amber);
+  --color-chart-slate: var(--chart-slate);
 }
 
 :root {
@@ -25,6 +28,9 @@
   --primary-foreground: #ffffff;
   --danger: #a3372b;
   --slab: #bcc2b7;
+  --chart-green: #3d7a5a;
+  --chart-amber: #b9822a;
+  --chart-slate: #6b7785;
 }
 
 html {

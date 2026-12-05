@@ -1,5 +1,6 @@
 import { NavLinks } from '@/components/nav-links'
 import { can, getAccess } from '@/lib/access'
+import { getBranding } from '@/lib/branding'
 import { isRole, ROLE_LABELS, type PermissionKey } from '@/lib/permissions'
 
 const NAV_ITEMS: { href: string; label: string; permission: PermissionKey }[] = [
@@ -26,10 +27,16 @@ export async function AppNav() {
     href,
     label,
   }))
+  const branding = await getBranding()
 
   return (
     <NavLinks
       links={links}
+      logo={
+        branding.surfaces.includes('nav')
+          ? { name: branding.name, url: branding.logoUrl, version: branding.logoVersion }
+          : null
+      }
       userName={access.name}
       roleLabel={isRole(access.role) ? ROLE_LABELS[access.role] : access.role}
     />

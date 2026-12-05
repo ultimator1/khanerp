@@ -1,14 +1,15 @@
-import { DashboardStats, DashboardStatsSkeleton } from '@/components/dashboard-stats'
+import { DashboardLoader, DashboardSkeleton } from '@/components/dashboard/dashboard-loader'
 import { Suspense } from 'react'
 
-export default function DashboardPage() {
+export default function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-10">
-      <header>
-        <h1 className="text-2xl font-semibold text-balance">Dashboard</h1>
-      </header>
-      <Suspense fallback={<DashboardStatsSkeleton />}>
-        <DashboardStats />
+    <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-10">
+      <Suspense fallback={<DashboardSkeleton />}>
+        <DashboardLoader searchParams={searchParams} />
       </Suspense>
     </main>
   )

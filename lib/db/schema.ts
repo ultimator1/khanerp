@@ -70,6 +70,36 @@ export const businessSettings = pgTable('business_settings', {
   invoicePrefix: text('invoice_prefix'),
   vatPercent: money('vat_percent'),
   updatedAt: timestamp('updated_at'),
+  website: text('website'),
+  registrationInfo: text('registration_info'),
+  taxInfo: text('tax_info'),
+  description: text('description'),
+  invoiceFooter: text('invoice_footer'),
+  documentHeader: text('document_header'),
+  logoSource: text('logo_source'),
+  logoUrl: text('logo_url'),
+  logoBlobPath: text('logo_blob_path'),
+  logoContentType: text('logo_content_type'),
+  logoPublic: boolean('logo_public'),
+  logoSurfaces: text('logo_surfaces'),
+  logoVersion: integer('logo_version'),
+  logoUpdatedAt: timestamp('logo_updated_at'),
+})
+
+export const logoHistory = pgTable('logo_history', {
+  id: serial('id').primaryKey(),
+  action: text('action').notNull(),
+  source: text('source'),
+  reference: text('reference'),
+  userId: text('user_id'),
+  userName: text('user_name'),
+  createdAt: timestamp('created_at').defaultNow(),
+})
+
+export const dashboardLayouts = pgTable('dashboard_layouts', {
+  userId: text('user_id').primaryKey(),
+  hiddenSections: text('hidden_sections'),
+  updatedAt: timestamp('updated_at').defaultNow(),
 })
 
 export const categories = pgTable('categories', {

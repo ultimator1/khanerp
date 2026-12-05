@@ -1,16 +1,18 @@
 'use client'
 
+import { CompanyLogo } from '@/components/company-logo'
 import { signOut } from '@/lib/auth-client'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 
 type NavLinksProps = {
   links: { href: string; label: string }[]
+  logo: { name: string; url: string | null; version: number } | null
   userName: string
   roleLabel: string
 }
 
-export function NavLinks({ links, userName, roleLabel }: NavLinksProps) {
+export function NavLinks({ links, logo, userName, roleLabel }: NavLinksProps) {
   const pathname = usePathname()
   const router = useRouter()
 
@@ -25,6 +27,7 @@ export function NavLinks({ links, userName, roleLabel }: NavLinksProps) {
       aria-label="Main"
       className="flex flex-wrap items-center gap-x-1 gap-y-2 border-b border-border bg-surface px-4 py-2"
     >
+      {logo ? <CompanyLogo name={logo.name} url={logo.url} version={logo.version} size="sm" className="mr-2" /> : null}
       <ul className="flex flex-1 flex-wrap items-center gap-1">
         {links.map((link) => {
           const active = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href)
