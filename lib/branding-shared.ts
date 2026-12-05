@@ -10,9 +10,17 @@ export type LogoSurface = (typeof LOGO_SURFACES)[number]['key']
 const SURFACE_KEYS: string[] = LOGO_SURFACES.map((surface) => surface.key)
 export const DEFAULT_SURFACES: LogoSurface[] = ['dashboard', 'nav', 'documents', 'login']
 
+export const LOGO_UPLOAD_PATH = '/branding/logo'
+export const LOGO_MAX_BYTES = 4 * 1024 * 1024
+export const LOGO_UPLOAD_ACCEPT = 'image/png,image/jpeg,image/webp'
+
+export type LogoSource = 'upload' | 'url'
+
 export type Branding = {
   name: string
   logoUrl: string | null
+  logoSource: LogoSource | null
+  logoPublic: boolean
   logoVersion: number
   surfaces: LogoSurface[]
   website: string

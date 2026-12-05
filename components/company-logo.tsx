@@ -17,10 +17,16 @@ const SIZES = {
   lg: 'size-20 text-xl',
 }
 
+function withVersion(url: string, version: number) {
+  if (url.startsWith('blob:') || url.startsWith('data:')) return url
+  return `${url}${url.includes('?') ? '&' : '?'}v=${version}`
+}
+
+// The circle only frames the logo: the original image is shown whole (object-contain, slightly inset)
+// so the excavator, name and tagline are never cut off, and the file itself is never modified.
 export function CompanyLogo({ name, url, version = 0, size = 'md', className = '' }: CompanyLogoProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
   const showImage = url !== null && failedUrl !== url
-  const src = url ? `${url}${url.includes('?') ? '&' : '?'}v=${version}` : ''
 
   return (
     <span
@@ -28,9 +34,9 @@ export function CompanyLogo({ name, url, version = 0, size = 'md', className = '
     >
       {showImage ? (
         <img
-          src={src}
+          src={withVersion(url, version)}
           alt={`${name || 'Company'} logo`}
-          className="size-full object-cover object-center"
+          className="size-full scale-[0.92] object-contain object-center"
           referrerPolicy="no-referrer"
           onError={() => setFailedUrl(url)}
         />
@@ -44,13 +50,12 @@ export function CompanyLogo({ name, url, version = 0, size = 'md', className = '
 export function DocumentLogo({ name, url, version = 0 }: Omit<CompanyLogoProps, 'size' | 'className'>) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
   if (!url || failedUrl === url) return null
-  const src = `${url}${url.includes('?') ? '&' : '?'}v=${version}`
 
   return (
     <img
-      src={src}
+      src={withVersion(url, version)}
       alt={`${name || 'Company'} logo`}
-      className="h-16 w-auto max-w-48 object-contain"
+      className="h-24 w-auto max-w-56 object-contain"
       referrerPolicy="no-referrer"
       onError={() => setFailedUrl(url)}
     />

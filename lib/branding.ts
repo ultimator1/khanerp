@@ -8,6 +8,8 @@ export async function getBranding(): Promise<Branding> {
   return {
     name: row?.name ?? '',
     logoUrl: row?.logoUrl || null,
+    logoSource: row?.logoSource === 'upload' || row?.logoSource === 'url' ? row.logoSource : null,
+    logoPublic: row?.logoPublic === true,
     logoVersion: row?.logoVersion ?? 0,
     surfaces: parseSurfaces(row?.logoSurfaces),
     website: row?.website ?? '',
