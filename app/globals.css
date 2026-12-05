@@ -28,5 +28,100 @@
 
 body {
   background: var(--background);
+  background-image: linear-gradient(180deg, #fcfcfa 0, var(--background) 320px);
+  background-repeat: no-repeat;
   color: var(--foreground);
+}
+
+@layer components {
+  /* Raised cards, panels and the top bar */
+  .bg-surface {
+    background-image: linear-gradient(180deg, #ffffff 0%, #f6f7f3 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 1px 2px rgba(28, 37, 48, 0.08),
+      0 6px 14px -6px rgba(28, 37, 48, 0.16),
+      0 18px 28px -16px rgba(28, 37, 48, 0.18);
+  }
+
+  /* Interactive tiles lift toward the user */
+  :is(a, button, [role='button']).bg-surface:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 2px 4px rgba(28, 37, 48, 0.1),
+      0 12px 20px -8px rgba(28, 37, 48, 0.22),
+      0 26px 34px -18px rgba(28, 37, 48, 0.22);
+  }
+
+  :is(a, button, [role='button']).bg-surface:active {
+    transform: translateY(0);
+  }
+
+  /* Solid buttons and the active tab: a lit top edge and a physical bottom edge */
+  .bg-primary {
+    --btn: var(--primary);
+  }
+
+  .bg-danger {
+    --btn: var(--danger);
+  }
+
+  :is(.bg-primary, .bg-danger) {
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--btn) 80%, white) 0%,
+      var(--btn) 100%
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      0 2px 0 color-mix(in srgb, var(--btn) 70%, black),
+      0 8px 14px -6px color-mix(in srgb, var(--btn) 60%, transparent);
+  }
+
+  :is(button, a).bg-primary:active,
+  button.bg-danger:active {
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 1px 2px rgba(0, 0, 0, 0.25),
+      0 0 0 color-mix(in srgb, var(--btn) 70%, black);
+  }
+
+  button:disabled {
+    transform: none;
+  }
+
+  /* Outline buttons such as Sign out */
+  button.border.border-border:not(.bg-primary):not(.bg-danger) {
+    background-image: linear-gradient(180deg, #ffffff 0%, #eef0eb 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 2px 0 var(--border),
+      0 6px 10px -6px rgba(28, 37, 48, 0.25);
+  }
+
+  button.border.border-border:not(.bg-primary):not(.bg-danger):active {
+    transform: translateY(2px);
+    box-shadow: inset 0 1px 3px rgba(28, 37, 48, 0.25);
+  }
+
+  /* Form fields sit slightly below the surface */
+  input:not([type='checkbox']):not([type='radio']),
+  textarea,
+  select {
+    box-shadow:
+      inset 0 2px 3px rgba(28, 37, 48, 0.1),
+      0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bg-surface,
+  .bg-primary,
+  .bg-danger,
+  button {
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease;
+  }
 }
