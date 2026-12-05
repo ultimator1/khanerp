@@ -281,3 +281,74 @@ export const activityLogs = pgTable('activity_logs', {
   details: text('details'),
   createdAt: timestamp('created_at'),
 })
+
+export const notifications = pgTable('notifications', {
+  id: serial('id').primaryKey(),
+  category: text('category').notNull(),
+  title: text('title').notNull(),
+  body: text('body'),
+  actionType: text('action_type'),
+  recordType: text('record_type'),
+  recordId: text('record_id'),
+  href: text('href'),
+  severity: text('severity').notNull(),
+  actorId: text('actor_id'),
+  actorName: text('actor_name'),
+  audience: text('audience').notNull(),
+  dedupeKey: text('dedupe_key'),
+  createdAt: timestamp('created_at').notNull(),
+})
+
+export const notificationStates = pgTable('notification_states', {
+  userId: text('user_id').notNull(),
+  notificationId: integer('notification_id').notNull(),
+  readAt: timestamp('read_at'),
+  archivedAt: timestamp('archived_at'),
+})
+
+export const notificationPreferences = pgTable('notification_preferences', {
+  userId: text('user_id').primaryKey(),
+  soundEnabled: boolean('sound_enabled').notNull(),
+  volume: integer('volume').notNull(),
+  soundChoice: text('sound_choice').notNull(),
+  toastEnabled: boolean('toast_enabled').notNull(),
+  mutedCategories: text('muted_categories').notNull(),
+  updatedAt: timestamp('updated_at').notNull(),
+})
+
+export const assistanceRequests = pgTable('assistance_requests', {
+  id: serial('id').primaryKey(),
+  requestNo: text('request_no').notNull(),
+  email: text('email').notNull(),
+  requestType: text('request_type').notNull(),
+  message: text('message'),
+  status: text('status').notNull(),
+  resolutionNote: text('resolution_note'),
+  handledBy: text('handled_by'),
+  handledAt: timestamp('handled_at'),
+  createdAt: timestamp('created_at').notNull(),
+})
+
+export const assistanceRequestEvents = pgTable('assistance_request_events', {
+  id: serial('id').primaryKey(),
+  requestId: integer('request_id').notNull(),
+  action: text('action').notNull(),
+  note: text('note'),
+  actorId: text('actor_id'),
+  actorName: text('actor_name'),
+  createdAt: timestamp('created_at').notNull(),
+})
+
+export const auditEvents = pgTable('audit_events', {
+  id: serial('id').primaryKey(),
+  event: text('event').notNull(),
+  module: text('module'),
+  severity: text('severity').notNull(),
+  actorId: text('actor_id'),
+  actorName: text('actor_name'),
+  subject: text('subject'),
+  details: text('details'),
+  ipAddress: text('ip_address'),
+  userAgent: text('user_agent'),
+  createdAt: timestamp('created_at').notNull(),
+})
