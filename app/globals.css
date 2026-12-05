@@ -15,50 +15,62 @@
 }
 
 :root {
-  --background: #f5f5f2;
+  --background: #e9ebe5;
   --foreground: #1c2530;
   --surface: #ffffff;
-  --muted: #e9ebe6;
-  --muted-foreground: #5a6470;
-  --border: #d5d9d2;
+  --muted: #e2e5de;
+  --muted-foreground: #525c68;
+  --border: #cdd2c9;
   --primary: #1f4e6b;
   --primary-foreground: #ffffff;
   --danger: #a3372b;
+  --slab: #bcc2b7;
+}
+
+html {
+  background-image: linear-gradient(180deg, #f8f9f5 0, var(--background) 480px);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
 }
 
 body {
-  background: var(--background);
-  background-image: linear-gradient(180deg, #fcfcfa 0, var(--background) 320px);
-  background-repeat: no-repeat;
   color: var(--foreground);
 }
 
 @layer components {
-  /* Raised cards, panels and the top bar */
+  /* Raised cards, panels and the top bar: a solid slab edge plus layered depth shadows */
   .bg-surface {
-    background-image: linear-gradient(180deg, #ffffff 0%, #f6f7f3 100%);
+    background-image: linear-gradient(180deg, #ffffff 0%, #eceee8 100%);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.95),
-      0 1px 2px rgba(28, 37, 48, 0.08),
-      0 6px 14px -6px rgba(28, 37, 48, 0.16),
-      0 18px 28px -16px rgba(28, 37, 48, 0.18);
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      inset 0 -2px 0 rgba(28, 37, 48, 0.06),
+      0 3px 0 var(--slab),
+      0 6px 8px -2px rgba(28, 37, 48, 0.2),
+      0 16px 26px -8px rgba(28, 37, 48, 0.26),
+      0 34px 46px -22px rgba(28, 37, 48, 0.3);
   }
 
-  /* Interactive tiles lift toward the user */
+  /* Interactive tiles lift toward the user and tilt slightly */
   :is(a, button, [role='button']).bg-surface:hover {
-    transform: translateY(-2px);
+    transform: perspective(900px) translateY(-5px) rotateX(2.5deg);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.95),
-      0 2px 4px rgba(28, 37, 48, 0.1),
-      0 12px 20px -8px rgba(28, 37, 48, 0.22),
-      0 26px 34px -18px rgba(28, 37, 48, 0.22);
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      inset 0 -2px 0 rgba(28, 37, 48, 0.06),
+      0 5px 0 var(--slab),
+      0 12px 14px -4px rgba(28, 37, 48, 0.24),
+      0 26px 36px -10px rgba(28, 37, 48, 0.3),
+      0 48px 60px -26px rgba(28, 37, 48, 0.34);
   }
 
   :is(a, button, [role='button']).bg-surface:active {
-    transform: translateY(0);
+    transform: perspective(900px) translateY(1px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      0 1px 0 var(--slab),
+      0 3px 6px -2px rgba(28, 37, 48, 0.25);
   }
 
-  /* Solid buttons and the active tab: a lit top edge and a physical bottom edge */
+  /* Solid buttons and the active tab: a lit top edge and a thick physical bottom edge */
   .bg-primary {
     --btn: var(--primary);
   }
@@ -70,21 +82,30 @@ body {
   :is(.bg-primary, .bg-danger) {
     background-image: linear-gradient(
       180deg,
-      color-mix(in srgb, var(--btn) 80%, white) 0%,
-      var(--btn) 100%
+      color-mix(in srgb, var(--btn) 68%, white) 0%,
+      var(--btn) 55%,
+      color-mix(in srgb, var(--btn) 88%, black) 100%
     );
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.35),
-      0 2px 0 color-mix(in srgb, var(--btn) 70%, black),
-      0 8px 14px -6px color-mix(in srgb, var(--btn) 60%, transparent);
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.18),
+      0 4px 0 color-mix(in srgb, var(--btn) 62%, black),
+      0 10px 14px -4px color-mix(in srgb, var(--btn) 70%, transparent),
+      0 18px 24px -12px rgba(28, 37, 48, 0.4);
+  }
+
+  :is(button, a).bg-primary:hover,
+  button.bg-danger:hover {
+    transform: translateY(-1px);
   }
 
   :is(button, a).bg-primary:active,
   button.bg-danger:active {
-    transform: translateY(2px);
+    transform: translateY(4px);
     box-shadow:
-      inset 0 1px 2px rgba(0, 0, 0, 0.25),
-      0 0 0 color-mix(in srgb, var(--btn) 70%, black);
+      inset 0 2px 4px rgba(0, 0, 0, 0.35),
+      0 0 0 color-mix(in srgb, var(--btn) 62%, black),
+      0 2px 4px -2px rgba(28, 37, 48, 0.3);
   }
 
   button:disabled {
@@ -93,25 +114,39 @@ body {
 
   /* Outline buttons such as Sign out */
   button.border.border-border:not(.bg-primary):not(.bg-danger) {
-    background-image: linear-gradient(180deg, #ffffff 0%, #eef0eb 100%);
+    background-image: linear-gradient(180deg, #ffffff 0%, #e8ebe4 100%);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.95),
-      0 2px 0 var(--border),
-      0 6px 10px -6px rgba(28, 37, 48, 0.25);
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      inset 0 -2px 0 rgba(28, 37, 48, 0.07),
+      0 3px 0 var(--slab),
+      0 9px 12px -5px rgba(28, 37, 48, 0.32);
   }
 
   button.border.border-border:not(.bg-primary):not(.bg-danger):active {
-    transform: translateY(2px);
-    box-shadow: inset 0 1px 3px rgba(28, 37, 48, 0.25);
+    transform: translateY(3px);
+    box-shadow:
+      inset 0 2px 4px rgba(28, 37, 48, 0.3),
+      0 0 0 var(--slab);
   }
 
-  /* Form fields sit slightly below the surface */
+  /* Form fields are carved into the surface */
   input:not([type='checkbox']):not([type='radio']),
   textarea,
   select {
+    background-image: linear-gradient(180deg, #e8eae3 0%, #f4f5f1 100%);
     box-shadow:
-      inset 0 2px 3px rgba(28, 37, 48, 0.1),
-      0 1px 0 rgba(255, 255, 255, 0.9);
+      inset 0 3px 6px rgba(28, 37, 48, 0.18),
+      inset 0 0 0 1px rgba(28, 37, 48, 0.04),
+      0 1px 0 rgba(255, 255, 255, 1);
+  }
+
+  input:not([type='checkbox']):not([type='radio']):focus,
+  textarea:focus,
+  select:focus {
+    box-shadow:
+      inset 0 3px 6px rgba(28, 37, 48, 0.18),
+      0 1px 0 rgba(255, 255, 255, 1),
+      0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent);
   }
 }
 
