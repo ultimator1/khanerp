@@ -136,7 +136,6 @@ export async function createPurchase(_previous: ActionResult | null, formData: F
     const appliedDiscount = Math.min(discount, subtotal)
     const total = roundMoney(subtotal - appliedDiscount + extraCost)
     const paid = Math.min(requestedPaid, total)
-    const status = paid >= total ? 'paid' : paid > 0 ? 'partial' : 'unpaid'
 
     const needsCashAccount = paid > 0 && method === 'cash'
     const cashAccountId = needsCashAccount ? await findCashAccountId(tx) : null
@@ -147,7 +146,7 @@ export async function createPurchase(_previous: ActionResult | null, formData: F
       .values({
         supplierId,
         purchaseDate,
-        status,
+        status: 'received',
         subtotal,
         discount: appliedDiscount,
         extraCost,
@@ -280,7 +279,7 @@ export async function recordPurchasePayment(_previous: ActionResult | null, form
     const newPaid = roundMoney(paidSoFar + amount)
     await tx
       .update(purchases)
-      .set({ paid: newPaid, status: newPaid >= total ? 'paid' : 'partial' })
+      .set({ paid: newPaid })
       .where(eq(purchases.id, purchaseId))
 
     await tx.insert(payments).values({
