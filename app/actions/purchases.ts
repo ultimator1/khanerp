@@ -1,5 +1,6 @@
 'use server'
 
+import { randomUUID } from 'crypto'
 import type { ActionResult } from '@/app/actions/cash'
 import { logActivity } from '@/lib/activity-log'
 import { auth } from '@/lib/auth'
@@ -203,7 +204,7 @@ export async function createPurchase(_previous: ActionResult | null, formData: F
         method,
         paymentDate: purchaseDate,
         note: purchaseNo,
-        idempotencyKey: null,
+        idempotencyKey: randomUUID(),
         createdBy: user.id,
         createdAt: now,
       })
@@ -292,7 +293,7 @@ export async function recordPurchasePayment(_previous: ActionResult | null, form
       method,
       paymentDate,
       note: purchaseNo,
-      idempotencyKey: null,
+      idempotencyKey: randomUUID(),
       createdBy: user.id,
       createdAt: now,
     })

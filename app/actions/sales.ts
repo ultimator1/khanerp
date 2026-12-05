@@ -1,5 +1,6 @@
 'use server'
 
+import { randomUUID } from 'crypto'
 import type { ActionResult } from '@/app/actions/cash'
 import { logActivity } from '@/lib/activity-log'
 import { auth } from '@/lib/auth'
@@ -229,9 +230,9 @@ export async function createSale(_previous: ActionResult | null, formData: FormD
     const tax = roundMoney((taxable * vatPercent) / 100)
     const total = roundMoney(taxable + tax + extraCharge)
     const paid = Math.min(requestedPaid, total)
-    const status = paid >= total ? 'paid' : paid > 0 ? 'partial' : 'unpaid'
+    const isPaidInFull = paid >= total
 
-    if (!customerId && status !== 'paid') {
+    if (!customerId && !isPaidInFull) {
       return { ok: false, error: 'Walk-in sales must be paid in full. Choose a customer to sell on credit.' }
     }
 
@@ -240,7 +241,7 @@ export async function createSale(_previous: ActionResult | null, formData: FormD
       .values({
         customerId,
         saleDate,
-        status,
+        status: 'completed',
         subtotal,
         discount: appliedDiscount,
         taxPercent: vatPercent,
@@ -290,7 +291,7 @@ export async function createSale(_previous: ActionResult | null, formData: FormD
 
     if (paid > 0) {
       await tx.insert(payments).values({
-        partyType: customerId ? 'customer' : 'walk_in',
+        partyType: 'customer',
         customerId,
         supplierId: null,
         saleId: sale.id,
@@ -299,7 +300,7 @@ export async function createSale(_previous: ActionResult | null, formData: FormD
         method,
         paymentDate: saleDate,
         note: invoiceNo,
-        idempotencyKey: null,
+        idempotencyKey: randomUUID(),
         createdBy: user.id,
         createdAt: now,
       })
@@ -368,11 +369,11 @@ export async function recordSalePayment(_previous: ActionResult | null, formData
     const invoiceNo = sale.invoiceNo ?? String(sale.id)
     await tx
       .update(sales)
-      .set({ paid: newPaid, status: newPaid >= total ? 'paid' : 'partial' })
+      .set({ paid: newPaid })
       .where(eq(sales.id, saleId))
 
     await tx.insert(payments).values({
-      partyType: sale.customerId ? 'customer' : 'walk_in',
+      partyType: 'customer',
       customerId: sale.customerId,
       supplierId: null,
       saleId,
@@ -381,7 +382,7 @@ export async function recordSalePayment(_previous: ActionResult | null, formData
       method,
       paymentDate,
       note: invoiceNo,
-      idempotencyKey: null,
+      idempotencyKey: randomUUID(),
       createdBy: user.id,
       createdAt: now,
     })
