@@ -10,7 +10,7 @@ type FieldProps = {
   name: string
   label: string
   defaultValue?: string | number | null
-  type?: 'text' | 'email' | 'tel' | 'number'
+  type?: 'text' | 'email' | 'tel' | 'number' | 'date'
   inputMode?: 'text' | 'decimal' | 'email' | 'tel'
   step?: string
   required?: boolean
