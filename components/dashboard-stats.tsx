@@ -4,12 +4,16 @@ import { customers, products, sales, suppliers } from '@/lib/db/schema'
 import { count, sql } from 'drizzle-orm'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { NoAccess } from '@/components/no-access'
+import { can, getAccess } from '@/lib/access'
 
 const statCards = ['Products', 'Customers', 'Suppliers', 'Total sales']
 
 export async function DashboardStats() {
   const session = await auth.api.getSession({ headers: await headers() })
   if (!session?.user) redirect('/sign-in')
+  const access = await getAccess()
+  if (!access || !can(access, 'dashboard.view')) return <NoAccess />
 
   const [productCount, customerCount, supplierCount, salesTotal] = await Promise.all([
     db.select({ value: count() }).from(products),

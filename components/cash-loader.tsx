@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import { NoAccess } from '@/components/no-access'
+import { can, getAccess } from '@/lib/access'
 import { headers } from 'next/headers'
 import { asc, desc, sql } from 'drizzle-orm'
 import { auth } from '@/lib/auth'
@@ -16,6 +18,8 @@ const DHAKA_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' })
 export async function CashLoader() {
   const session = await auth.api.getSession({ headers: await headers() })
   if (!session?.user) redirect('/sign-in')
+  const access = await getAccess()
+  if (!access || !can(access, 'cash.view')) return <NoAccess />
 
   const [accounts, balances, entries] = await Promise.all([
     db.select({ id: cashAccounts.id, name: cashAccounts.name }).from(cashAccounts).orderBy(asc(cashAccounts.name)),

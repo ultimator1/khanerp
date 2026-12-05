@@ -2,22 +2,19 @@
 
 import type { ActionResult } from '@/app/actions/cash'
 import { logActivity } from '@/lib/activity-log'
-import { auth } from '@/lib/auth'
+import { requirePermission } from '@/lib/access'
 import { CASH_ACCOUNT_REQUIRED_MESSAGE, findCashAccountId, recordCashMovement } from '@/lib/cash-posting'
 import { db } from '@/lib/db'
 import { expenses } from '@/lib/db/schema'
 import { readOptionalNumber, readOptionalText, readText } from '@/lib/form-parse'
 import { isPaymentMethod, type PaymentMethod } from '@/lib/payment-methods'
 import { revalidatePath } from 'next/cache'
-import { headers } from 'next/headers'
 
 const MAX_TEXT_LENGTH = 200
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
-async function requireUser() {
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (!session?.user) throw new Error('Unauthorized')
-  return session.user
+function requireUser() {
+  return requirePermission('expenses.edit')
 }
 
 function readPaymentMethod(formData: FormData): PaymentMethod {

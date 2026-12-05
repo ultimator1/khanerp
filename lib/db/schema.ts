@@ -19,6 +19,7 @@ export const user = pgTable('user', {
   image: text('image'),
   role: text('role'),
   permissions: text('permissions'),
+  suspended: boolean('suspended'),
   createdAt: timestamp('createdAt'),
   updatedAt: timestamp('updatedAt'),
 })

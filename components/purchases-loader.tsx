@@ -7,12 +7,16 @@ import { formatMoney } from '@/lib/format'
 import { asc, desc, eq } from 'drizzle-orm'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { NoAccess } from '@/components/no-access'
+import { can, getAccess } from '@/lib/access'
 
 const PURCHASES_PAGE_SIZE = 100
 
 export async function PurchasesLoader() {
   const session = await auth.api.getSession({ headers: await headers() })
   if (!session?.user) redirect('/sign-in')
+  const access = await getAccess()
+  if (!access || !can(access, 'purchases.view')) return <NoAccess />
 
   const [supplierRows, productRows, purchaseRows, cashAccountRows] = await Promise.all([
     db

@@ -2,12 +2,11 @@
 
 import type { ActionResult } from '@/app/actions/cash'
 import { logActivity } from '@/lib/activity-log'
-import { auth } from '@/lib/auth'
+import { requirePermission } from '@/lib/access'
 import { db } from '@/lib/db'
 import { customers, suppliers } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
-import { headers } from 'next/headers'
 
 const MAX_TEXT_LENGTH = 200
 const MAX_NOTES_LENGTH = 1000
@@ -28,10 +27,8 @@ function fail(error: string): ActionResult {
   return { ok: false, error }
 }
 
-async function requireUser() {
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (!session?.user) throw new Error('Unauthorized')
-  return session.user
+function requireUser(module: 'customers' | 'suppliers') {
+  return requirePermission(`${module}.edit`)
 }
 
 function readText(formData: FormData, key: string, maxLength: number) {
@@ -76,7 +73,7 @@ export async function createCustomer(
   _previous: ActionResult | null,
   formData: FormData,
 ): Promise<ActionResult> {
-  const user = await requireUser()
+  const user = await requireUser('customers')
   const parsed = parseContactFields(formData)
   if (!parsed.ok) return fail(parsed.error)
 
@@ -106,7 +103,7 @@ export async function updateCustomer(
   _previous: ActionResult | null,
   formData: FormData,
 ): Promise<ActionResult> {
-  const user = await requireUser()
+  const user = await requireUser('customers')
   const id = readRecordId(formData)
   if (!id) return fail('That customer does not exist.')
   const parsed = parseContactFields(formData)
@@ -138,7 +135,7 @@ export async function createSupplier(
   _previous: ActionResult | null,
   formData: FormData,
 ): Promise<ActionResult> {
-  const user = await requireUser()
+  const user = await requireUser('suppliers')
   const parsed = parseContactFields(formData)
   if (!parsed.ok) return fail(parsed.error)
 
@@ -169,7 +166,7 @@ export async function updateSupplier(
   _previous: ActionResult | null,
   formData: FormData,
 ): Promise<ActionResult> {
-  const user = await requireUser()
+  const user = await requireUser('suppliers')
   const id = readRecordId(formData)
   if (!id) return fail('That supplier does not exist.')
   const parsed = parseContactFields(formData)

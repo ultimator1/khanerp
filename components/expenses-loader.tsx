@@ -7,12 +7,16 @@ import { isPaymentMethod, PAYMENT_METHOD_LABELS } from '@/lib/payment-methods'
 import { desc } from 'drizzle-orm'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { NoAccess } from '@/components/no-access'
+import { can, getAccess } from '@/lib/access'
 
 const EXPENSES_PAGE_SIZE = 100
 
 export async function ExpensesLoader() {
   const session = await auth.api.getSession({ headers: await headers() })
   if (!session?.user) redirect('/sign-in')
+  const access = await getAccess()
+  if (!access || !can(access, 'expenses.view')) return <NoAccess />
 
   const [expenseRows, cashAccountRows] = await Promise.all([
     db

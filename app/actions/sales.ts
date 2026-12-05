@@ -3,7 +3,7 @@
 import { randomUUID } from 'crypto'
 import type { ActionResult } from '@/app/actions/cash'
 import { logActivity } from '@/lib/activity-log'
-import { auth } from '@/lib/auth'
+import { requirePermission } from '@/lib/access'
 import { db } from '@/lib/db'
 import {
   businessSettings,
@@ -20,7 +20,7 @@ import { roundMoney, readFormId, readOptionalNumber, readOptionalText, readText 
 import { isPaymentMethod, type PaymentMethod } from '@/lib/payment-methods'
 import { and, asc, eq, inArray } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
-import { headers } from 'next/headers'
+import type { PermissionKey } from '@/lib/permissions'
 
 const MAX_CART_LINES = 100
 const MAX_TEXT_LENGTH = 200
@@ -50,10 +50,8 @@ export type QuickCustomerResult =
   | { ok: true; message: string; customer: { id: number; name: string } }
   | { ok: false; error: string }
 
-async function requireUser() {
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (!session?.user) throw new Error('Unauthorized')
-  return session.user
+function requireUser(key: PermissionKey) {
+  return requirePermission(key)
 }
 
 function readPaymentMethod(formData: FormData): PaymentMethod {
@@ -136,7 +134,7 @@ async function postCashReceipt(
 }
 
 export async function createSale(_previous: ActionResult | null, formData: FormData): Promise<ActionResult> {
-  const user = await requireUser()
+  const user = await requireUser('pos.edit')
   const idempotencyKey = readText(formData, 'idempotencyKey', 80) || null
 
   if (idempotencyKey) {
@@ -333,7 +331,7 @@ export async function createSale(_previous: ActionResult | null, formData: FormD
 }
 
 export async function recordSalePayment(_previous: ActionResult | null, formData: FormData): Promise<ActionResult> {
-  const user = await requireUser()
+  const user = await requireUser('sales.edit')
   const saleId = readFormId(formData, 'saleId')
   const amountInput = readOptionalNumber(formData, 'amount')
   const method = readPaymentMethod(formData)
@@ -415,7 +413,7 @@ export async function createQuickCustomer(
   _previous: QuickCustomerResult | null,
   formData: FormData,
 ): Promise<QuickCustomerResult> {
-  const user = await requireUser()
+  const user = await requireUser('pos.edit')
   const name = readText(formData, 'name', MAX_TEXT_LENGTH)
   if (!name) return { ok: false, error: 'Enter the customer name.' }
 

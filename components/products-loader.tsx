@@ -7,10 +7,14 @@ import { formatMoney } from '@/lib/format'
 import { asc } from 'drizzle-orm'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { NoAccess } from '@/components/no-access'
+import { can, getAccess } from '@/lib/access'
 
 export async function ProductsLoader() {
   const session = await auth.api.getSession({ headers: await headers() })
   if (!session?.user) redirect('/sign-in')
+  const access = await getAccess()
+  if (!access || !can(access, 'products.view')) return <NoAccess />
 
   const [rows, categoryRows] = await Promise.all([
     db.select().from(products).orderBy(asc(products.name)),

@@ -3,7 +3,7 @@
 import { randomUUID } from 'crypto'
 import type { ActionResult } from '@/app/actions/cash'
 import { logActivity } from '@/lib/activity-log'
-import { auth } from '@/lib/auth'
+import { requirePermission } from '@/lib/access'
 import { CASH_ACCOUNT_REQUIRED_MESSAGE, findCashAccountId, recordCashMovement } from '@/lib/cash-posting'
 import { db } from '@/lib/db'
 import { inventoryTransactions, payments, products, purchaseItems, purchases, suppliers } from '@/lib/db/schema'
@@ -11,7 +11,6 @@ import { readFormId, readOptionalNumber, readOptionalText, readText, roundMoney 
 import { isPaymentMethod, type PaymentMethod } from '@/lib/payment-methods'
 import { and, eq, inArray } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
-import { headers } from 'next/headers'
 
 const MAX_LINES = 100
 const PURCHASE_NO_PREFIX = 'PUR'
@@ -21,10 +20,8 @@ type ParseResult<T> = { ok: true; value: T } | { ok: false; error: string }
 type PricedPurchaseLine = PurchaseLine & { name: string; stockBefore: number; lineTotal: number }
 type PurchaseOutcome = { ok: true; purchaseNo: string; total: number } | { ok: false; error: string }
 
-async function requireUser() {
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (!session?.user) throw new Error('Unauthorized')
-  return session.user
+function requireUser() {
+  return requirePermission('purchases.edit')
 }
 
 function readPaymentMethod(formData: FormData): PaymentMethod {

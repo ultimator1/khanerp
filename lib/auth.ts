@@ -32,6 +32,18 @@ export const auth = betterAuth({
     process.env.NODE_ENV === 'development' ? developmentOrigins : productionOrigins,
   emailAndPassword: {
     enabled: true,
+    // Accounts are created by an administrator on the Users page.
+    disableSignUp: true,
+  },
+  databaseHooks: {
+    session: {
+      create: {
+        before: async (session) => {
+          const { rows } = await pool.query('select suspended from "user" where id = $1', [session.userId])
+          if (rows[0]?.suspended) return false
+        },
+      },
+    },
   },
   plugins: [nextCookies()],
   ...(process.env.NODE_ENV === 'development'

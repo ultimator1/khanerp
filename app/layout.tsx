@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
+import { AppNav } from '@/components/app-nav'
+import { Suspense } from 'react'
 import './globals.css'
 
 const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' })
@@ -24,6 +26,9 @@ export default function RootLayout({
   return (
     <html lang="en" className="bg-background">
       <body className={`${geistSans.className} ${geistMono.variable} antialiased`}>
+        <Suspense fallback={null}>
+          <AppNav />
+        </Suspense>
         {children}
       </body>
     </html>

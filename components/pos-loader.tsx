@@ -5,10 +5,14 @@ import { businessSettings, customers, products } from '@/lib/db/schema'
 import { asc } from 'drizzle-orm'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { NoAccess } from '@/components/no-access'
+import { can, getAccess } from '@/lib/access'
 
 export async function PosLoader() {
   const session = await auth.api.getSession({ headers: await headers() })
   if (!session?.user) redirect('/sign-in')
+  const access = await getAccess()
+  if (!access || !can(access, 'pos.view')) return <NoAccess />
 
   const [productRows, customerRows, [settings]] = await Promise.all([
     db

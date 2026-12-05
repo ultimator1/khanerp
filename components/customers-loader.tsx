@@ -6,10 +6,14 @@ import { formatMoney } from '@/lib/format'
 import { asc } from 'drizzle-orm'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { NoAccess } from '@/components/no-access'
+import { can, getAccess } from '@/lib/access'
 
 export async function CustomersLoader() {
   const session = await auth.api.getSession({ headers: await headers() })
   if (!session?.user) redirect('/sign-in')
+  const access = await getAccess()
+  if (!access || !can(access, 'customers.view')) return <NoAccess />
 
   const rows = await db.select().from(customers).orderBy(asc(customers.name))
 

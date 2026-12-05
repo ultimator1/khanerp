@@ -2,12 +2,11 @@
 
 import type { ActionResult } from '@/app/actions/cash'
 import { logActivity } from '@/lib/activity-log'
-import { auth } from '@/lib/auth'
+import { requirePermission } from '@/lib/access'
 import { db } from '@/lib/db'
 import { inventoryTransactions, products } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
-import { headers } from 'next/headers'
 
 const MAX_TEXT_LENGTH = 200
 const ADJUSTMENT_TYPES = ['increase', 'decrease'] as const
@@ -34,10 +33,8 @@ function fail(error: string): ActionResult {
   return { ok: false, error }
 }
 
-async function requireUser() {
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (!session?.user) throw new Error('Unauthorized')
-  return session.user
+function requireUser() {
+  return requirePermission('products.edit')
 }
 
 function readText(formData: FormData, key: string, maxLength: number) {
